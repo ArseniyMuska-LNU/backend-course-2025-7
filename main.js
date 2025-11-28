@@ -1,7 +1,41 @@
+require('dotenv').config();
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { Command } = require('commander');
+
+const mysql = require('mysql2/promise');
+
+const dbConfig = {
+  host: process.env.DB_HOST || 'localhost',
+  port: Number(process.env.DB_PORT || 3306),
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_NAME || 'inventory_db',
+};
+
+let dbPool;
+
+async function initDb() {
+  const maxRetries = 30;
+  const delayMs = 2000;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      console.log(`Trying to connect to DB (attempt ${attempt}/${maxRetries})...`);
+      dbPool = mysql.createPool(dbConfig);
+      await dbPool.query('SELECT 1');
+      console.log('✅ Connected to MySQL database');
+      return;
+    } catch (err) {
+      console.error(`DB connection failed (attempt ${attempt}):`, err.code || err.message);
+      if (attempt === maxRetries) {
+        throw err;
+      }
+      await new Promise((res) => setTimeout(res, delayMs));
+    }
+  }
+}
 
 const program = new Command();
 program
@@ -425,6 +459,16 @@ server.on('request', async (req, res) => {
   baseHandler(req, res);
 });
 
-server.listen(port, host, () => {
-  console.log(`Server listening at http://${host}:${port}`);
-});
+async function start() {
+  try {
+    await initDb();
+    server.listen(port, host, () => {
+      console.log(`Server listening at http://${host}:${port}`);
+    });
+  } catch (err) {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  }
+}
+
+start();
