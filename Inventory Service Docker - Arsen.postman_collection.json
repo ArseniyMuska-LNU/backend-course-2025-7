@@ -1,10 +1,10 @@
 {
 	"info": {
-		"_postman_id": "966eed47-be99-4b41-9dad-9286149827ea",
-		"name": "Inventory Service - Arsen",
+		"_postman_id": "8839163f-4b90-41c4-8c1e-6d634a44693a",
+		"name": "Inventory Service Docker - Arsen",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "50104582",
-		"_collection_link": "https://arseniymuska06-99124.postman.co/workspace/ArsenMuska06's-Workspace~d12b9c1f-2896-4ca4-82e9-0a08389cd02b/collection/50104582-966eed47-be99-4b41-9dad-9286149827ea?action=share&source=collection_link&creator=50104582"
+		"_collection_link": "https://arseniymuska06-99124.postman.co/workspace/ArsenMuska06's-Workspace~d12b9c1f-2896-4ca4-82e9-0a08389cd02b/collection/50104582-8839163f-4b90-41c4-8c1e-6d634a44693a?action=share&source=collection_link&creator=50104582"
 	},
 	"item": [
 		{
@@ -17,29 +17,26 @@
 					"formdata": [
 						{
 							"key": "inventory_name",
-							"value": "Молоток2",
+							"value": "Docker",
 							"type": "text"
 						},
 						{
 							"key": "description",
-							"value": "Сталевий молоток2",
+							"value": "Тепер це Docker",
 							"type": "text"
 						},
 						{
 							"key": "photo",
 							"type": "file",
-							"src": "/D:/git-repos/backend-course-2025-6/photo.jpg"
+							"src": "/C:/Users/Арсен/Pictures/Screenshots/Знімок екрана 2025-11-28 181741.png"
 						}
 					]
 				},
 				"url": {
-					"raw": "http://127.0.0.1:3000/register",
+					"raw": "http://localhost:3000/register",
 					"protocol": "http",
 					"host": [
-						"127",
-						"0",
-						"0",
-						"1"
+						"localhost"
 					],
 					"port": "3000",
 					"path": [
@@ -55,13 +52,10 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://127.0.0.1:3000/inventory",
+					"raw": "http://localhost:3000/inventory",
 					"protocol": "http",
 					"host": [
-						"127",
-						"0",
-						"0",
-						"1"
+						"localhost"
 					],
 					"port": "3000",
 					"path": [
@@ -77,18 +71,15 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://127.0.0.1:3000/inventory/mi1j2hnyvl0erc",
+					"raw": "http://localhost:3000/inventory/mi1kpl89ua243n",
 					"protocol": "http",
 					"host": [
-						"127",
-						"0",
-						"0",
-						"1"
+						"localhost"
 					],
 					"port": "3000",
 					"path": [
 						"inventory",
-						"mi1j2hnyvl0erc"
+						"mi1kpl89ua243n"
 					]
 				}
 			},
@@ -100,18 +91,15 @@
 				"method": "DELETE",
 				"header": [],
 				"url": {
-					"raw": "http://127.0.0.1:3000/inventory/ID_HERE",
+					"raw": "http://localhost:3000/inventory/mi1kpl89ua243n",
 					"protocol": "http",
 					"host": [
-						"127",
-						"0",
-						"0",
-						"1"
+						"localhost"
 					],
 					"port": "3000",
 					"path": [
 						"inventory",
-						"ID_HERE"
+						"mi1kpl89ua243n"
 					]
 				}
 			},
@@ -129,7 +117,7 @@
 				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\"name\":\"Новий молоток2\",\"description\":\"Оновлений опис2\"}",
+					"raw": "{\"name\":\"Новий\",\"description\":\"Оновлений\"}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -137,21 +125,17 @@
 					}
 				},
 				"url": {
-					"raw": "http://127.0.0.1:3000/inventory/mi1j2hnyvl0erc",
+					"raw": "http://localhost:3000/inventory/mik4ebkrl3mg5c",
 					"protocol": "http",
 					"host": [
-						"127",
-						"0",
-						"0",
-						"1"
+						"localhost"
 					],
 					"port": "3000",
 					"path": [
 						"inventory",
-						"mi1j2hnyvl0erc"
+						"mik4ebkrl3mg5c"
 					]
-				},
-				"description": "Generated from cURL: curl -X PUT http://127.0.0.1:3000/inventory/ID_TYT \\\r\n-H \"Content-Type: application/json\" \\\r\n-d '{\"name\":\"Новий молоток\",\"description\":\"Оновлений опис\"}'\r\n"
+				}
 			},
 			"response": []
 		},
@@ -161,18 +145,15 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://127.0.0.1:3000/inventory/mi1j2hnyvl0erc/photo",
+					"raw": "http://localhost:3000/inventory/mik4ebkrl3mg5c/photo",
 					"protocol": "http",
 					"host": [
-						"127",
-						"0",
-						"0",
-						"1"
+						"localhost"
 					],
 					"port": "3000",
 					"path": [
 						"inventory",
-						"mi1j2hnyvl0erc",
+						"mik4ebkrl3mg5c",
 						"photo"
 					]
 				}
@@ -190,27 +171,23 @@
 						{
 							"key": "photo",
 							"type": "file",
-							"src": "/C:/Users/Арсен/Downloads/Telegram Desktop/image.png"
+							"src": "/C:/Users/Арсен/Pictures/Screenshots/Знімок екрана 2025-11-01 162411.png"
 						}
 					]
 				},
 				"url": {
-					"raw": "http://127.0.0.1:3000/inventory/mi1j2hnyvl0erc/photo",
+					"raw": "http://localhost:3000/inventory/mik4ebkrl3mg5c/photo",
 					"protocol": "http",
 					"host": [
-						"127",
-						"0",
-						"0",
-						"1"
+						"localhost"
 					],
 					"port": "3000",
 					"path": [
 						"inventory",
-						"mi1j2hnyvl0erc",
+						"mik4ebkrl3mg5c",
 						"photo"
 					]
-				},
-				"description": "Generated from cURL: curl -X PUT http://127.0.0.1:3000/inventory/ID_TYT/photo \\\r\n-F \"photo=@new.jpg\"\r\n"
+				}
 			},
 			"response": []
 		},
@@ -220,13 +197,10 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://127.0.0.1:3000/SearchForm.html",
+					"raw": "http://localhost:3000/SearchForm.html",
 					"protocol": "http",
 					"host": [
-						"127",
-						"0",
-						"0",
-						"1"
+						"localhost"
 					],
 					"port": "3000",
 					"path": [
@@ -246,7 +220,7 @@
 					"urlencoded": [
 						{
 							"key": "id",
-							"value": "mi1j2hnyvl0erc",
+							"value": "mik4ebkrl3mg5c",
 							"type": "text"
 						},
 						{
@@ -257,13 +231,10 @@
 					]
 				},
 				"url": {
-					"raw": "http://127.0.0.1:3000/search",
+					"raw": "http://localhost:3000/search",
 					"protocol": "http",
 					"host": [
-						"127",
-						"0",
-						"0",
-						"1"
+						"localhost"
 					],
 					"port": "3000",
 					"path": [
@@ -279,13 +250,10 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://127.0.0.1:3000/RegisterForm.html",
+					"raw": "http://localhost:3000/RegisterForm.html",
 					"protocol": "http",
 					"host": [
-						"127",
-						"0",
-						"0",
-						"1"
+						"localhost"
 					],
 					"port": "3000",
 					"path": [
