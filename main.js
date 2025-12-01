@@ -25,7 +25,7 @@ async function initDb() {
       console.log(`Trying to connect to DB (attempt ${attempt}/${maxRetries})...`);
       dbPool = mysql.createPool(dbConfig);
       await dbPool.query('SELECT 1');
-      console.log('✅ Connected to MySQL database');
+      console.log('Connected to MySQL database');
       return;
     } catch (err) {
       console.error(`DB connection failed (attempt ${attempt}):`, err.code || err.message);
@@ -116,42 +116,71 @@ function parseMultipart(buf, contentType) {
 function itemPath(id) {
   return path.join(itemsDir, `${id}.json`);
 }
+
 function photoPath(id) {
   return path.join(itemsDir, `${id}.jpg`);
 }
-function existsItem(id) {
-  return fs.existsSync(itemPath(id));
+
+async function existsItem(id) {
+  const [rows] = await dbPool.execute(
+    'SELECT 1 FROM items WHERE id = ? LIMIT 1',
+    [id]
+  );
+  return rows.length > 0;
 }
-function loadItem(id) {
-  try {
-    return JSON.parse(fs.readFileSync(itemPath(id), 'utf8'));
-  } catch {
-    return null;
+
+async function loadItem(id) {
+  const [rows] = await dbPool.execute(
+    'SELECT id, name, description, photo_url FROM items WHERE id = ?',
+    [id]
+  );
+  if (rows.length === 0) return null;
+  const row = rows[0];
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description || '',
+    photo: makePhotoUrl(row.id),
+  };
+}
+
+async function saveItem(obj) {
+  await dbPool.execute(
+    `
+    INSERT INTO items (id, name, description, photo_url)
+    VALUES (?, ?, ?, ?)
+    ON DUPLICATE KEY UPDATE
+      name = VALUES(name),
+      description = VALUES(description),
+      photo_url = VALUES(photo_url)
+    `,
+    [obj.id, obj.name, obj.description, obj.photo]
+  );
+}
+
+async function removeItem(id) {
+  const [result] = await dbPool.execute(
+    'DELETE FROM items WHERE id = ?',
+    [id]
+  );
+  if (fs.existsSync(photoPath(id))) {
+    fs.unlinkSync(photoPath(id));
   }
+  return result.affectedRows > 0;
 }
-function saveItem(obj) {
-  fs.writeFileSync(itemPath(obj.id), JSON.stringify(obj, null, 2));
+
+async function listItems() {
+  const [rows] = await dbPool.execute(
+    'SELECT id, name, description, photo_url FROM items'
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    description: row.description || '',
+    photo: makePhotoUrl(row.id),
+  }));
 }
-function removeItem(id) {
-  let existed = false;
-  if (fs.existsSync(itemPath(id))) {
-    fs.unlinkSync(itemPath(id));
-    existed = true;
-  }
-  if (fs.existsSync(photoPath(id))) fs.unlinkSync(photoPath(id));
-  return existed;
-}
-function listItems() {
-  const files = fs.readdirSync(itemsDir).filter((f) => f.endsWith('.json'));
-  const arr = [];
-  files.forEach((f) => {
-    try {
-      const it = JSON.parse(fs.readFileSync(path.join(itemsDir, f), 'utf8'));
-      arr.push(it);
-    } catch {}
-  });
-  return arr;
-}
+
 function makePhotoUrl(id) {
   return `http://${host}:${port}/inventory/${id}/photo`;
 }
@@ -271,7 +300,7 @@ server.on('request', async (req, res) => {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     const description = typeof form.description === 'string' ? form.description : '';
     const item = { id, name, description, photo: makePhotoUrl(id) };
-    saveItem(item);
+    await saveItem(item);
     if (form.photo && form.photo.buffer) {
       fs.writeFileSync(photoPath(id), form.photo.buffer);
     }
@@ -292,7 +321,7 @@ server.on('request', async (req, res) => {
       res.end();
       return;
     }
-    const items = listItems().map((it) => ({
+    const items = (await listItems()).map((it) => ({
       id: it.id,
       name: it.name,
       description: it.description,
@@ -315,20 +344,25 @@ server.on('request', async (req, res) => {
   if (/^\/inventory\/[^/]+$/.test(url.pathname)) {
     const id = url.pathname.split('/')[2];
     if (method === 'GET') {
-      if (!existsItem(id)) {
+      if (!await existsItem(id)) {
         res.statusCode = 404;
         res.end();
         return;
       }
-      const it = loadItem(id);
-      const out = { id: it.id, name: it.name, description: it.description, photo: makePhotoUrl(id) };
+      const it = await loadItem(id);
+      const out = {
+        id: it.id,
+        name: it.name,
+        description: it.description,
+        photo: makePhotoUrl(id),
+      };
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.end(JSON.stringify(out));
       return;
     }
     if (method === 'PUT') {
-      if (!existsItem(id)) {
+      if (!await existsItem(id)) {
         res.statusCode = 404;
         res.end();
         return;
@@ -338,22 +372,22 @@ server.on('request', async (req, res) => {
       try {
         data = JSON.parse(buf.toString() || '{}');
       } catch {}
-      const it = loadItem(id);
+      const it = await loadItem(id);
       if (typeof data.name === 'string') it.name = data.name;
       if (typeof data.description === 'string') it.description = data.description;
-      saveItem(it);
+      await saveItem(it);
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.end(JSON.stringify({ id: it.id, name: it.name, description: it.description, photo: makePhotoUrl(id) }));
       return;
     }
     if (method === 'DELETE') {
-      if (!existsItem(id)) {
+      if (!await existsItem(id)) {
         res.statusCode = 404;
         res.end();
         return;
       }
-      removeItem(id);
+      await removeItem(id);
       res.statusCode = 200;
       res.end();
       return;
@@ -373,7 +407,7 @@ server.on('request', async (req, res) => {
   if (/^\/inventory\/[^/]+\/photo$/.test(url.pathname)) {
     const id = url.pathname.split('/')[2];
     if (method === 'GET') {
-      if (!existsItem(id) || !fs.existsSync(photoPath(id))) {
+      if (!await existsItem(id) || !fs.existsSync(photoPath(id))) {
         res.statusCode = 404;
         res.end();
         return;
@@ -384,7 +418,7 @@ server.on('request', async (req, res) => {
       return;
     }
     if (method === 'PUT') {
-      if (!existsItem(id)) {
+      if (!await existsItem(id)) {
         res.statusCode = 404;
         res.end();
         return;
@@ -436,12 +470,12 @@ server.on('request', async (req, res) => {
     }
     const form = parseUrlEncoded(body);
     const id = (form.id || '').trim();
-    if (!id || !existsItem(id)) {
+    if (!id || !await existsItem(id)) {
       res.statusCode = 404;
       res.end();
       return;
     }
-    const it = loadItem(id);
+    const it = await loadItem(id);
     const hasPhoto = !!(form.has_photo && form.has_photo !== 'false' && form.has_photo !== '0');
     const payload = {
       id: it.id,
